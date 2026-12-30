@@ -12,6 +12,15 @@ from .mixer import (
     volume_warning,
 )
 from .player import AudioSink, NullAudioSink, SoundDeviceSink, play_to_sink
+from .trimmer import (
+    DecodedAudio,
+    Selection,
+    clamp_selection,
+    compute_peaks,
+    export_wav,
+    format_timecode,
+    trim_wav,
+)
 from .timer import (
     POMODORO_PRESETS,
     Phase,
@@ -26,6 +35,7 @@ from .timer import (
 
 __all__ = [
     "AudioSink",
+    "DecodedAudio",
     "FocusNoiseError",
     "InvalidSelectionError",
     "MixConfig",
@@ -36,11 +46,17 @@ __all__ = [
     "Phase",
     "PomodoroConfig",
     "PomodoroState",
+    "Selection",
     "SleepTimer",
     "SoundDeviceSink",
     "UnsupportedFormatError",
     "VOICES",
     "__version__",
+    "clamp_selection",
+    "compute_peaks",
+    "export_wav",
+    "format_timecode",
+    "trim_wav",
     "volume_warning",
     "save_mix",
     "load_mix",

@@ -4,6 +4,9 @@ import struct
 import tempfile
 from typing import Sequence
 
+from .decode import decode_file
+from .selection import clamp_selection
+
 
 def _validate_sample_rate(sample_rate: int) -> int:
     if isinstance(sample_rate, bool) or not isinstance(sample_rate, int):
@@ -68,3 +71,30 @@ def export_wav(pcm_samples: Sequence[float], sample_rate: int, output_path) -> N
     rate = _validate_sample_rate(sample_rate)
     data = _pcm16_bytes(pcm_samples)
     _atomic_write(output_path, _riff_bytes(data, rate))
+
+
+def trim_wav(
+    input_path,
+    output_path,
+    start_ms: float,
+    end_ms: float,
+    min_duration_ms: float = 10.0,
+) -> None:
+    audio = decode_file(input_path)
+    sample_rate = audio.sample_rate
+    samples = audio.samples
+    duration_ms = len(samples) * 1000.0 / sample_rate
+    selection = clamp_selection(start_ms, end_ms, duration_ms, min_duration_ms)
+
+    start_idx = math.floor(selection.start_ms * sample_rate / 1000.0 + 0.5)
+    end_idx = math.floor(selection.end_ms * sample_rate / 1000.0 + 0.5)
+    count = len(samples)
+    start_idx = max(0, min(start_idx, count - 1))
+    end_idx = max(start_idx + 1, min(end_idx, count))
+
+    if audio.pcm16_le is not None:
+        data = audio.pcm16_le[start_idx * 2 : end_idx * 2]
+    else:
+        data = _pcm16_bytes(samples[start_idx:end_idx])
+
+    _atomic_write(output_path, _riff_bytes(data, sample_rate))

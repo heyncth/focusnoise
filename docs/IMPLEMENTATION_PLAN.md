@@ -64,19 +64,19 @@
 
 ## Group D — Trimmer pipeline
 
-- [ ] **Audio decode: PCM WAV stdlib + soundfile fallback** — REQ-025, REQ-026, US-009
+- [x] **Audio decode: PCM WAV stdlib + soundfile fallback** — REQ-025, REQ-026, US-009
   - steps: `DecodedAudio`; RIFF/WAVE parser for 8/16/24/32-bit PCM, channel-0 extraction, `pcm16_le` for 16-bit sources; reject float WAV/truncated/corrupt/0-byte with `UnsupportedFormatError`; `soundfile` fallback for MP3/FLAC/OGG; clear M4A-out-of-scope message; tests in `tests/test_trimmer_decode.py`.
   - depends on: Bootstrap package
   - verify: `pytest tests/test_trimmer_decode.py -q`.
-- [ ] **Waveform peaks** — REQ-027, US-010
+- [x] **Waveform peaks** — REQ-027, US-010
   - steps: `compute_peaks(source, num_peaks=600)` accepting path, `DecodedAudio`, or samples; bucket partitioning; empty -> `[]`; short audio -> one bucket per sample; validation; tests in `tests/test_trimmer_peaks.py`.
   - depends on: Audio decode
   - verify: `pytest tests/test_trimmer_peaks.py -q`.
-- [ ] **Selection clamping and timecodes** — REQ-028, REQ-029, US-011
+- [x] **Selection clamping and timecodes** — REQ-028, REQ-029, US-011
   - steps: `Selection`, `clamp_selection` with typed errors, clamp/swap/right-then-left expansion; `format_timecode` floor centiseconds, MM:SS.cc / HH:MM:SS.cc; randomized property tests in `tests/test_trimmer_selection.py`.
   - depends on: Bootstrap package
   - verify: `pytest tests/test_trimmer_selection.py -q`.
-- [ ] **Atomic WAV export and byte-exact trim** — REQ-030, REQ-034, US-012
+- [x] **Atomic WAV export and byte-exact trim** — REQ-030, REQ-034, US-012
   - steps: shared 44-byte RIFF writer finalized; `export_wav` int16 conversion; `trim_wav` decode -> clamp -> sample indices -> raw `pcm16_le` slice for 16-bit sources, deterministic conversion otherwise; temp+replace with cleanup on failure; tests for header fields, byte parity, all source depths, stereo, error path in `tests/test_trimmer_export.py`.
   - depends on: Audio decode, Selection clamping and timecodes, Tracer bullet (RIFF writer)
   - verify: `pytest tests/test_trimmer_export.py -q`.
