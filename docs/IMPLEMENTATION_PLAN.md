@@ -45,7 +45,7 @@
 
 ## Group C — Timers, chimes, playback
 
-- [ ] **SleepTimer with fade curves and clock injection** — REQ-017, REQ-018, US-006
+- [x] **SleepTimer with fade curves and clock injection** — REQ-017, REQ-018, US-006
   - steps: validation (presets, None, custom int >= 10), monotonic anchor, injected clock, remaining/is_expired, equal-power/linear fade with default `min(60, d*0.1)`; fake-clock and 60 s stall tests in `tests/test_timers_sleep.py`.
   - depends on: Bootstrap package
   - verify: `pytest tests/test_timers_sleep.py -q`.

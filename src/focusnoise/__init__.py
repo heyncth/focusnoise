@@ -11,6 +11,7 @@ from .mixer import (
     save_mix,
     volume_warning,
 )
+from .timer import SleepTimer
 
 __all__ = [
     "FocusNoiseError",
@@ -18,6 +19,7 @@ __all__ = [
     "MixConfig",
     "NoiseMixer",
     "PRESETS",
+    "SleepTimer",
     "UnsupportedFormatError",
     "VOICES",
     "__version__",
