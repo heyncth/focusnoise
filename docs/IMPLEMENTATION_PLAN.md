@@ -102,7 +102,7 @@
 
 ## Group F — Quality gates and release
 
-- [ ] **Complete test suite, privacy guard, headless e2e, and coverage audit** — REQ-001, REQ-003, REQ-032, REQ-033, REQ-034, REQ-035, US-014
+- [x] **Complete test suite, privacy guard, headless e2e, and coverage audit** — REQ-001, REQ-003, REQ-032, REQ-033, REQ-034, REQ-035, US-014
   - steps: `tests/test_privacy.py` AST/import guard + monkeypatched socket + lazy sounddevice subprocess check; `tests/test_e2e_headless.py`; verify every section in `docs/TESTING.md` has a corresponding test (add missing); no network imports in package source.
   - depends on: CLI `trim` and `peaks`, CLI `pomodoro`, Atomic WAV export and byte-exact trim, Performance benchmark and backend tuning
   - verify: `pytest -q` (excluding benchmarks) passes with zero skips except documented optional-codec cases; `python scripts/validate_ids.py`.
