@@ -11,7 +11,7 @@
 - [x] **Bootstrap package, tooling, and CI matrix** — REQ-001, REQ-002, REQ-003, REQ-036, US-014
   - steps: 1) `pyproject.toml` with setuptools src layout, `requires-python >=3.11`, version `1.0.0`, MIT license, required deps `numpy`/`sounddevice`/`soundfile`, dev extra `pytest`, console script `focusnoise = focusnoise.cli:main`. 2) `LICENSE` (MIT), `.gitignore`, `src/focusnoise/` skeleton with `__init__.py` exporting version only, `errors.py`. 3) `tests/test_packaging.py` metadata smoke test. 4) `.github/workflows/ci.yml` matrix 3.11–3.14 x ubuntu/windows/macos: install deps, `pytest -q`, build wheel, install wheel, import.
   - verify: `python -m pip install -e ".[dev]"` then `pytest tests/test_packaging.py -q` and `python scripts/validate_ids.py` all pass.
-- [ ] **Tracer bullet: render a 1 s WAV through the CLI** — REQ-001, REQ-004, REQ-011, REQ-016, REQ-031, US-001, US-005, US-013
+- [x] **Tracer bullet: render a 1 s WAV through the CLI** — REQ-001, REQ-004, REQ-011, REQ-016, REQ-031, US-001, US-005, US-013
   - steps: minimal ugly working path: white/pink generation subset using the default crypto RNG and 48 kHz default, basic `MixConfig`/`NoiseMixer.render_wav` using linear gain (no smoothing/limiter yet), shared 44-byte RIFF writer in `trimmer/export.py`, `cli.py render --preset --duration --out`, `tests/test_tracer.py` checking 44-byte header, 48000 frames, finite bounded samples. Replaced/extended by B1–B4; do not build full voices here.
   - depends on: Bootstrap package
   - verify: `focusnoise render --preset classic_pink --duration 1 --out tracer.wav` exits 0 and `pytest tests/test_tracer.py -q` passes.
