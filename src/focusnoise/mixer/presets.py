@@ -37,6 +37,21 @@ class MixConfig:
         )
 
 
+HIGH_VOLUME_WARNING = (
+    "Master volume above 0.75 may be unsafe for prolonged listening"
+)
+
+
+def volume_warning(master_volume: float) -> str | None:
+    if (
+        isinstance(master_volume, (int, float))
+        and math.isfinite(master_volume)
+        and master_volume <= 0.75
+    ):
+        return None
+    return HIGH_VOLUME_WARNING
+
+
 PRESETS = {
     "classic_pink": MixConfig(gains={"pink": 0.40}),
 }

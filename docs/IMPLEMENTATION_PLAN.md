@@ -26,7 +26,7 @@
   - steps: `filters.py` RBJ biquads (low-pass, band-pass, high-shelf); `voices.py` wrapper for rain (pink + 4 kHz high-shelf + stochastic envelope), ocean (brown + 500 Hz low-pass + asymmetric 8–11 s swell), wind (50/50 white/pink + resonant band-pass 180–900 Hz + gain envelope), fan (60/40 brown/pink + 230 Hz low-pass + 5% 60 Hz hum); every voice stateful `render_block(frames)` clamped to `[-1, 1]`; signature tests in `tests/test_dsp_voices.py`.
   - depends on: RNG modes and core noise generators
   - verify: `pytest tests/test_dsp_noise.py tests/test_dsp_voices.py -q`.
-- [ ] **Full NoiseMixer: 7 gains, 20 ms smoothing, soft-knee limiter, warnings, backends** — REQ-010, REQ-011, REQ-012, REQ-013, REQ-034, US-003
+- [x] **Full NoiseMixer: 7 gains, 20 ms smoothing, soft-knee limiter, warnings, backends** — REQ-010, REQ-011, REQ-012, REQ-013, REQ-034, US-003
   - steps: `MixConfig` validation, `NoiseMixer` state, per-sample 20 ms linear smoothing for voice gains and master, voice clamp then sum, soft-knee only when smoothed gain sum > 1.0 (`0.8 + 0.2*tanh((|x|-0.8)/0.2)`), master multiply, `volume_warning` at `> 0.75`, Python and NumPy backends; replace tracer mixer internals; tests for ramps, limiter transfer, bounds, warnings, zero master.
   - depends on: Filters and shaped voices
   - verify: `pytest tests/test_mixer_engine.py tests/test_mixer_limiter.py -q`.
