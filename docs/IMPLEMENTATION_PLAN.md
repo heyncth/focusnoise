@@ -30,7 +30,7 @@
   - steps: `MixConfig` validation, `NoiseMixer` state, per-sample 20 ms linear smoothing for voice gains and master, voice clamp then sum, soft-knee only when smoothed gain sum > 1.0 (`0.8 + 0.2*tanh((|x|-0.8)/0.2)`), master multiply, `volume_warning` at `> 0.75`, Python and NumPy backends; replace tracer mixer internals; tests for ramps, limiter transfer, bounds, warnings, zero master.
   - depends on: Filters and shaped voices
   - verify: `pytest tests/test_mixer_engine.py tests/test_mixer_limiter.py -q`.
-- [ ] **Offline renderers: `render_wav` fade and seam-free `render_loop_wav`** — REQ-016, REQ-034, US-005
+- [x] **Offline renderers: `render_wav` fade and seam-free `render_loop_wav`** — REQ-016, REQ-034, US-005
   - steps: `render_wav` equal-power fade-out clamped to duration; `render_loop_wav` equal-power crossfade per TDD formula; atomic temp+replace writes; extend `tests/test_mixer_loop.py` and WAV header/fade tests.
   - depends on: Full NoiseMixer
   - verify: `pytest tests/test_mixer_loop.py tests/test_mixer_engine.py -q`.

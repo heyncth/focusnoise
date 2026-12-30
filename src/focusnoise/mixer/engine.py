@@ -282,3 +282,36 @@ class NoiseMixer:
                 t = offset / span
                 samples[start + offset] *= math.cos(t * math.pi / 2.0)
         export_wav(samples, self.sample_rate, path)
+
+    def render_loop_wav(
+        self, path, duration_s: float, crossfade_s: float = 0.5
+    ) -> None:
+        if (
+            isinstance(duration_s, bool)
+            or not isinstance(duration_s, (int, float))
+            or not math.isfinite(duration_s)
+            or duration_s <= 0.0
+        ):
+            raise ValueError("duration_s must be finite and > 0")
+        if (
+            isinstance(crossfade_s, bool)
+            or not isinstance(crossfade_s, (int, float))
+            or not math.isfinite(crossfade_s)
+            or crossfade_s < 0.0
+            or crossfade_s >= duration_s
+        ):
+            raise ValueError(
+                "crossfade_s must be finite and 0 <= crossfade_s < duration_s"
+            )
+        frames = round(duration_s * self.sample_rate)
+        crossfade_frames = round(float(crossfade_s) * self.sample_rate)
+        total = frames + crossfade_frames
+        samples = self.render_block(total) if total > 0 else []
+        output = samples[:frames]
+        for index in range(crossfade_frames):
+            t = (index + 0.5) / crossfade_frames
+            output[index] = (
+                samples[index] * math.sin(t * math.pi / 2.0)
+                + samples[frames + index] * math.cos(t * math.pi / 2.0)
+            )
+        export_wav(output, self.sample_rate, path)

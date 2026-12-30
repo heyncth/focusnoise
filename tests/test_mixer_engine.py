@@ -1,3 +1,4 @@
+import math
 import struct
 
 import numpy as np
@@ -209,6 +210,59 @@ def test_render_wav_header_and_fade(tmp_path) -> None:
     assert max(pcm) <= 32767
     assert abs(pcm[-1]) <= 1
     assert any(sample != 0 for sample in pcm)
+
+
+def _pcm16(samples) -> list[int]:
+    return [
+        max(-32768, min(32767, int(round(max(-1.0, min(1.0, x)) * 32767))))
+        for x in samples
+    ]
+
+
+def _wav_pcm(path) -> list[int]:
+    payload = path.read_bytes()
+    frames = (len(payload) - 44) // 2
+    return list(struct.unpack(f"<{frames}h", payload[44:]))
+
+
+def test_render_wav_fade_curve_is_equal_power(tmp_path) -> None:
+    frames = 2400
+    fade_frames = 480
+    config = MixConfig(gains={"white": 0.5}, master_volume=0.5)
+    reference = NoiseMixer(
+        config=config,
+        rng_mode="seeded",
+        seed=42,
+        backend="python",
+    ).render_block(frames)
+    start = frames - fade_frames
+    span = fade_frames - 1
+    for offset in range(fade_frames):
+        t = offset / span
+        reference[start + offset] *= math.cos(t * math.pi / 2.0)
+    out = tmp_path / "fade.wav"
+    NoiseMixer(
+        config=config,
+        rng_mode="seeded",
+        seed=42,
+        backend="python",
+    ).render_wav(out, 0.05, fade_out_s=0.01)
+
+    assert _wav_pcm(out) == _pcm16(reference)
+
+
+def test_render_wav_fade_clamps_to_duration(tmp_path) -> None:
+    config = MixConfig(gains={"white": 0.5}, master_volume=0.5)
+    clamped = tmp_path / "clamped.wav"
+    exact = tmp_path / "exact.wav"
+    NoiseMixer(
+        config=config, rng_mode="seeded", seed=42, backend="python"
+    ).render_wav(clamped, 0.05, fade_out_s=1.0)
+    NoiseMixer(
+        config=config, rng_mode="seeded", seed=42, backend="python"
+    ).render_wav(exact, 0.05, fade_out_s=0.05)
+
+    assert clamped.read_bytes() == exact.read_bytes()
 
 
 @pytest.mark.parametrize(
