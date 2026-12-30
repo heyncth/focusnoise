@@ -30,6 +30,7 @@ class NoiseMixer:
         self._voices = {
             name: make_voice(
                 name,
+                sample_rate=self.sample_rate,
                 rng_mode=rng_mode,
                 seed=seed,
                 backend=backend,

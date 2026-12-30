@@ -8,6 +8,7 @@ _RNG_MODES = ("crypto", "seeded")
 _BACKENDS = ("python", "numpy")
 _BROWN_LEAK = 0.01
 _BROWN_SCALE = 4.95
+_PINK_SCALE = 0.15
 
 
 def _validate_rng(rng_mode: str, seed: int | None) -> None:
@@ -100,7 +101,7 @@ class _PinkNoise:
             b5 = -0.7616 * b5 - white * 0.0168980
             pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362
             b6 = white * 0.115926
-            append(max(-1.0, min(1.0, pink)))
+            append(max(-1.0, min(1.0, pink * _PINK_SCALE)))
         (
             self._b0,
             self._b1,
@@ -137,10 +138,15 @@ class _BrownNoise:
 def make_voice(
     name: str,
     *,
+    sample_rate: int = 48000,
     rng_mode: str = "crypto",
     seed: int | None = None,
     backend: str = "numpy",
 ):
+    if isinstance(sample_rate, bool) or not isinstance(sample_rate, int):
+        raise ValueError("sample_rate must be an integer in [16000, 96000]")
+    if not 16000 <= sample_rate <= 96000:
+        raise ValueError("sample_rate must be an integer in [16000, 96000]")
     _validate_rng(rng_mode, seed)
     _validate_backend(backend)
     if name == "white":
@@ -149,4 +155,14 @@ def make_voice(
         return _PinkNoise(name, rng_mode, seed, backend)
     if name == "brown":
         return _BrownNoise(name, rng_mode, seed, backend)
+    if name in ("rain", "ocean", "wind", "fan"):
+        from .voices import make_shaped_voice
+
+        return make_shaped_voice(
+            name,
+            sample_rate=sample_rate,
+            rng_mode=rng_mode,
+            seed=seed,
+            backend=backend,
+        )
     raise ValueError(f"voice not supported yet: {name}")

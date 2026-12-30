@@ -22,7 +22,7 @@
   - steps: per-voice crypto (batched `os.urandom`) and seeded (`random.Random(f"{seed}:{name}")`) RNG; white/pink (Kellet 7-state)/brown (leaky integrator) streaming generators; sample-rate validation 16000–96000; Python reference and NumPy backends; spectral test `tests/test_dsp_spectral.py` (octave slopes -3/-6 dB ±1.5 dB over 100 Hz–10 kHz), determinism and finite tests.
   - depends on: Tracer bullet
   - verify: `pytest tests/test_dsp_noise.py tests/test_dsp_spectral.py -q`.
-- [ ] **Filters and shaped voices (rain, ocean, wind, fan)** — REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, US-002
+- [x] **Filters and shaped voices (rain, ocean, wind, fan)** — REQ-006, REQ-007, REQ-008, REQ-009, REQ-010, US-002
   - steps: `filters.py` RBJ biquads (low-pass, band-pass, high-shelf); `voices.py` wrapper for rain (pink + 4 kHz high-shelf + stochastic envelope), ocean (brown + 500 Hz low-pass + asymmetric 8–11 s swell), wind (50/50 white/pink + resonant band-pass 180–900 Hz + gain envelope), fan (60/40 brown/pink + 230 Hz low-pass + 5% 60 Hz hum); every voice stateful `render_block(frames)` clamped to `[-1, 1]`; signature tests in `tests/test_dsp_voices.py`.
   - depends on: RNG modes and core noise generators
   - verify: `pytest tests/test_dsp_noise.py tests/test_dsp_voices.py -q`.
