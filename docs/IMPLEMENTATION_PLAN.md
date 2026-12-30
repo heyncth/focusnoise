@@ -49,7 +49,7 @@
   - steps: validation (presets, None, custom int >= 10), monotonic anchor, injected clock, remaining/is_expired, equal-power/linear fade with default `min(60, d*0.1)`; fake-clock and 60 s stall tests in `tests/test_timers_sleep.py`.
   - depends on: Bootstrap package
   - verify: `pytest tests/test_timers_sleep.py -q`.
-- [ ] **Pomodoro config, pure state machine, pause/resume, status, presets** — REQ-019, REQ-020, REQ-021, REQ-022, REQ-024, US-007, US-008
+- [x] **Pomodoro config, pure state machine, pause/resume, status, presets** — REQ-019, REQ-020, REQ-021, REQ-022, REQ-024, US-007, US-008
   - steps: `PomodoroConfig` validation and presets (`classic`, `deep`, `single_block`); frozen `PomodoroState` with `start`, `pause`, `resume`; pure `next_phase(state, config, now)` with zero-duration auto-skip; `remaining_seconds`, `format_status`; tests including 20+ phase cycles, pause/resume, clock jumps, invalid configs in `tests/test_timers_pomodoro.py`. Callback handling stays caller-side; library never requests OS notifications.
   - depends on: Bootstrap package
   - verify: `pytest tests/test_timers_pomodoro.py -q`.
