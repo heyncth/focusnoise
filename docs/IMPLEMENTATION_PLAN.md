@@ -34,7 +34,7 @@
   - steps: `render_wav` equal-power fade-out clamped to duration; `render_loop_wav` equal-power crossfade per TDD formula; atomic temp+replace writes; extend `tests/test_mixer_loop.py` and WAV header/fade tests.
   - depends on: Full NoiseMixer
   - verify: `pytest tests/test_mixer_loop.py tests/test_mixer_engine.py -q`.
-- [ ] **Presets and mix JSON persistence** — REQ-014, REQ-015, US-004
+- [x] **Presets and mix JSON persistence** — REQ-014, REQ-015, US-004
   - steps: `presets.py` with 6 PRD presets and `MixConfig`; `storage.py` `save_mix`/`load_mix`/`clear_mix` with schema validation, default path at call time, atomic write, delete exact file only; tests in `tests/test_mixer_presets.py` and `tests/test_mixer_storage.py`.
   - depends on: Full NoiseMixer
   - verify: `pytest tests/test_mixer_presets.py tests/test_mixer_storage.py -q`.

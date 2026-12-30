@@ -54,4 +54,9 @@ def volume_warning(master_volume: float) -> str | None:
 
 PRESETS = {
     "classic_pink": MixConfig(gains={"pink": 0.40}),
+    "rainy_focus": MixConfig(gains={"rain": 0.45, "pink": 0.20}),
+    "ocean_sleep": MixConfig(gains={"ocean": 0.50, "brown": 0.20}),
+    "windy_study": MixConfig(gains={"wind": 0.35, "pink": 0.25}),
+    "office_shield": MixConfig(gains={"pink": 0.50, "white": 0.20}),
+    "all_max": MixConfig(gains={name: 1.0 for name in VOICES}),
 }
