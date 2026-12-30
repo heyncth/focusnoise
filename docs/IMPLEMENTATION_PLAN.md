@@ -57,7 +57,7 @@
   - steps: `render_chime(kind, sample_rate=48000)` with triple 880 Hz / double 587.33 Hz pulses, attack/release envelopes, validation; spectral and length tests in `tests/test_timers_chimes.py`.
   - depends on: Bootstrap package
   - verify: `pytest tests/test_timers_chimes.py -q`.
-- [ ] **Audio sinks and `play_to_sink` loop** — REQ-003, REQ-018, US-006, US-014
+- [x] **Audio sinks and `play_to_sink` loop** — REQ-003, REQ-018, US-006, US-014
   - steps: `AudioSink` protocol, `NullAudioSink` recorder, `SoundDeviceSink` with lazy `import sounddevice` inside `__init__`, blocking OutputStream; `play_to_sink` with optional sleep timer fade, stop at expiry, `finally sink.stop()`; headless integration test `tests/test_player.py`.
   - depends on: SleepTimer with fade curves and clock injection, Full NoiseMixer
   - verify: `pytest tests/test_player.py -q` and `python -c "import focusnoise, sys; assert 'sounddevice' not in sys.modules"`.

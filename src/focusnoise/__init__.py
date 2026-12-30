@@ -11,6 +11,7 @@ from .mixer import (
     save_mix,
     volume_warning,
 )
+from .player import AudioSink, NullAudioSink, SoundDeviceSink, play_to_sink
 from .timer import (
     POMODORO_PRESETS,
     Phase,
@@ -24,16 +25,19 @@ from .timer import (
 )
 
 __all__ = [
+    "AudioSink",
     "FocusNoiseError",
     "InvalidSelectionError",
     "MixConfig",
     "NoiseMixer",
+    "NullAudioSink",
     "POMODORO_PRESETS",
     "PRESETS",
     "Phase",
     "PomodoroConfig",
     "PomodoroState",
     "SleepTimer",
+    "SoundDeviceSink",
     "UnsupportedFormatError",
     "VOICES",
     "__version__",
@@ -45,4 +49,5 @@ __all__ = [
     "next_phase",
     "remaining_seconds",
     "render_chime",
+    "play_to_sink",
 ]
