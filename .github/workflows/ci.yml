@@ -36,5 +36,5 @@ jobs:
           python -m build
       - name: Install wheel and import
         run: |
-          python -m pip install --force-reinstall --no-deps dist/focusnoise-1.0.0-py3-none-any.whl
+          python -m pip install --force-reinstall --no-deps dist/*.whl
           python -c "import focusnoise; assert focusnoise.__version__ == '1.0.0'"
