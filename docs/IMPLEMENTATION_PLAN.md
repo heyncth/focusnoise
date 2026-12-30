@@ -18,7 +18,7 @@
 
 ## Group B — DSP, mixer, offline render, presets
 
-- [ ] **RNG modes and core noise generators with spectral tests** — REQ-004, REQ-005, REQ-032, US-001
+- [x] **RNG modes and core noise generators with spectral tests** — REQ-004, REQ-005, REQ-032, US-001
   - steps: per-voice crypto (batched `os.urandom`) and seeded (`random.Random(f"{seed}:{name}")`) RNG; white/pink (Kellet 7-state)/brown (leaky integrator) streaming generators; sample-rate validation 16000–96000; Python reference and NumPy backends; spectral test `tests/test_dsp_spectral.py` (octave slopes -3/-6 dB ±1.5 dB over 100 Hz–10 kHz), determinism and finite tests.
   - depends on: Tracer bullet
   - verify: `pytest tests/test_dsp_noise.py tests/test_dsp_spectral.py -q`.

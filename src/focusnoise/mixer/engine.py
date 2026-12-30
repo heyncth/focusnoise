@@ -1,67 +1,7 @@
 import math
-import os
-import struct
 
 from ..trimmer.export import export_wav
-
-
-class _WhiteNoise:
-    def render_block(self, frames: int) -> list[float]:
-        values = struct.unpack(f"<{frames}H", os.urandom(frames * 2))
-        return [max(-1.0, min(1.0, value / 32767.5 - 1.0)) for value in values]
-
-
-class _PinkNoise:
-    def __init__(self) -> None:
-        self._b0 = 0.0
-        self._b1 = 0.0
-        self._b2 = 0.0
-        self._b3 = 0.0
-        self._b4 = 0.0
-        self._b5 = 0.0
-        self._b6 = 0.0
-
-    def render_block(self, frames: int) -> list[float]:
-        values = struct.unpack(f"<{frames}H", os.urandom(frames * 2))
-        b0, b1, b2, b3, b4, b5, b6 = (
-            self._b0,
-            self._b1,
-            self._b2,
-            self._b3,
-            self._b4,
-            self._b5,
-            self._b6,
-        )
-        out: list[float] = []
-        for value in values:
-            white = value / 32767.5 - 1.0
-            b0 = 0.99886 * b0 + white * 0.0555179
-            b1 = 0.99332 * b1 + white * 0.0750759
-            b2 = 0.96900 * b2 + white * 0.1538520
-            b3 = 0.86650 * b3 + white * 0.3104856
-            b4 = 0.55000 * b4 + white * 0.5329522
-            b5 = -0.7616 * b5 - white * 0.0168980
-            pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362
-            b6 = white * 0.115926
-            out.append(max(-1.0, min(1.0, pink)))
-        self._b0, self._b1, self._b2, self._b3, self._b4, self._b5, self._b6 = (
-            b0,
-            b1,
-            b2,
-            b3,
-            b4,
-            b5,
-            b6,
-        )
-        return out
-
-
-def _make_voice(name: str):
-    if name == "white":
-        return _WhiteNoise()
-    if name == "pink":
-        return _PinkNoise()
-    raise ValueError(f"voice not supported yet: {name}")
+from ..dsp.noise import make_voice
 
 
 def _validate_sample_rate(sample_rate: int) -> int:
@@ -82,17 +22,18 @@ class NoiseMixer:
         backend: str = "numpy",
     ) -> None:
         self.sample_rate = _validate_sample_rate(sample_rate)
-        if rng_mode != "crypto":
-            raise ValueError("rng_mode must be 'crypto'")
-        if backend not in ("python", "numpy"):
-            raise ValueError("backend must be 'python' or 'numpy'")
         if config is None:
             from .presets import MixConfig
 
             config = MixConfig()
         self._config = config
         self._voices = {
-            name: _make_voice(name)
+            name: make_voice(
+                name,
+                rng_mode=rng_mode,
+                seed=seed,
+                backend=backend,
+            )
             for name, gain in config.gains.items()
             if gain != 0.0
         }
