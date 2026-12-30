@@ -6,6 +6,11 @@ from ..dsp.noise import make_voice
 from ..trimmer.export import export_wav
 from .presets import VOICES, MixConfig, volume_warning
 
+try:
+    from .. import _native as _native_backend
+except ImportError:
+    _native_backend = None
+
 _RAMP_SECONDS = 0.020
 _VOICE_INDEX = {name: index for index, name in enumerate(VOICES)}
 
@@ -98,6 +103,18 @@ class NoiseMixer:
         self._master_target = config.master_volume
         self._master_step = 0.0
         self._master_remaining = 0
+        self._native = None
+        self._native_voice_refs = {}
+        if (
+            _native_backend is not None
+            and self._backend == "numpy"
+            and self._rng_mode == "crypto"
+        ):
+            self._native = _native_backend.NativeMixer(
+                self.sample_rate,
+                [config.gains[name] for name in VOICES],
+                config.master_volume,
+            )
         self._voices = {}
         for name in VOICES:
             if config.gains[name] != 0.0:
@@ -112,6 +129,19 @@ class NoiseMixer:
                 seed=self._seed,
                 backend=self._backend,
             )
+            if self._native is not None:
+                self._native_voice_refs[name] = self._voices[name]
+
+    def _native_matches(self) -> bool:
+        if self._native is None:
+            return False
+        refs = self._native_voice_refs
+        if len(self._voices) != len(refs):
+            return False
+        for name, voice in self._voices.items():
+            if refs.get(name) is not voice:
+                return False
+        return True
 
     @property
     def warnings(self) -> list[str]:
@@ -129,17 +159,26 @@ class NoiseMixer:
         index = _VOICE_INDEX[name]
         if gain > 0.0:
             self._ensure_voice(name)
-        current = self._gain_current[index]
+        if self._native is not None:
+            self._native.set_voice(index, gain)
+            current = self._native.voice_current(index)
+        else:
+            current = self._gain_current[index]
+        self._gain_current[index] = current
         self._gain_target[index] = gain
         self._gain_step[index] = (gain - current) / self._ramp_frames
         self._gain_remaining[index] = self._ramp_frames
 
     def set_master_volume(self, gain: float) -> None:
         gain = _validate_gain("master_volume", gain)
+        if self._native is not None:
+            self._native.set_master(gain)
+            current = self._native.master_current()
+        else:
+            current = self._master_current
+        self._master_current = current
         self._master_target = gain
-        self._master_step = (
-            gain - self._master_current
-        ) / self._ramp_frames
+        self._master_step = (gain - current) / self._ramp_frames
         self._master_remaining = self._ramp_frames
 
     def _render_python(self, frames: int) -> list[float]:
@@ -154,7 +193,35 @@ class NoiseMixer:
         master_target = self._master_target
         master_step = self._master_step
         master_remaining = self._master_remaining
-        out: list[float] = []
+        if master_remaining == 0 and all(
+            gain_remaining[index] == 0 for index in indices
+        ):
+            sum_gain = 0.0
+            for index in indices:
+                sum_gain += gain_current[index]
+            mixed = [0.0] * frames
+            for block_index, index in enumerate(indices):
+                gain = gain_current[index]
+                if gain != 0.0:
+                    block = blocks[block_index]
+                    mixed = [
+                        value + gain * sample
+                        for value, sample in zip(mixed, block)
+                    ]
+            if sum_gain > 1.0:
+                mixed = [_soft_knee(value) for value in mixed]
+            master = master_current
+            out: list[float] = []
+            append = out.append
+            for value in mixed:
+                value *= master
+                if value > 1.0:
+                    value = 1.0
+                elif value < -1.0:
+                    value = -1.0
+                append(value)
+            return out
+        out = []
         append = out.append
         for frame in range(frames):
             sum_gain = 0.0
@@ -251,6 +318,8 @@ class NoiseMixer:
         ):
             raise ValueError("frames must be a positive integer")
         if self._backend == "numpy":
+            if self._native is not None and self._native_matches():
+                return self._native.render(frames)
             return self._render_numpy(frames)
         return self._render_python(frames)
 

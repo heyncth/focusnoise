@@ -109,3 +109,14 @@
 - **Constraints:** Must preserve no-partial-output guarantee on invalid input and I/O failure.
 - **Evidence:** `docs/TDD.md` (Persistence, trimmer, Failure modes), `docs/TESTING.md`
 - **Approved by:** user (round 1)
+
+## D-011 — Optional compiled helper for crypto NumPy mixing
+- **Date:** 2026-12-30
+- **Decision:** Use an optional C extension (`focusnoise._native`, source `src/focusnoise/_native.c`, built via `setup.py` when a compiler is available) for `backend="numpy"` in `rng_mode="crypto"`. Seeded and pure-Python paths remain unchanged. If the helper is unavailable or voice objects are replaced, fall back to the NumPy path. Performance targets in D-009/REQ-033 stay unchanged.
+- **Status:** active
+- **Alternatives:** scipy.signal dependency (prototype ~1.85 ms/block, not used); relax the `<0.5 ms` target (rejected); pure NumPy (measured ~8.5 ms/block, missed target).
+- **Reason:** User approved a change request after NumPy missed the target; compiled path measured ~0.216 ms/block in the benchmark.
+- **Trade-offs:** Target needs a compiler at build time; without one the package still installs and falls back to slower NumPy. Wheels become platform-specific when the extension builds.
+- **Constraints:** Identical public contract and bounded output; optional extension only; no new runtime dependency; no audio assets or online access.
+- **Evidence:** `docs/TECH_STACK.md`, `docs/TDD.md`, `docs/TESTING.md`, `tests/test_mixer_native.py`, `benchmarks/test_bench_mixer.py`
+- **Approved by:** user (round 1)

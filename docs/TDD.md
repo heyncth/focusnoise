@@ -28,6 +28,7 @@ focusnoise/
 │   ├── base.py          # AudioSink protocol, play_to_sink
 │   ├── sounddevice.py   # SoundDeviceSink (lazy sounddevice import)
 │   └── null.py          # NullAudioSink for tests/benchmarks
+├── _native.c            # optional compiled crypto-mode mixer helper
 ├── errors.py            # FocusNoiseError, UnsupportedFormatError, InvalidSelectionError
 └── cli.py               # argparse entry point `focusnoise`
 ```
@@ -44,7 +45,7 @@ per sample: sum_g = sum(smoothed_gain_i)
             out = y * smoothed_master * fade_gain
 ```
 
-`backend="python"` (reference loops) and `backend="numpy"` (vectorized path) implement the same contract. `backend` defaults to `"numpy"`. Seeded output is deterministic within a backend; golden spectral tests run on `"python"`.
+`backend="python"` (reference loops) and `backend="numpy"` (vectorized path) implement the same contract. `backend` defaults to `"numpy"`. Seeded output is deterministic within a backend; golden spectral tests run on `"python"`. When `backend="numpy"` and `rng_mode="crypto"`, `NoiseMixer` may use the optional compiled `focusnoise._native.NativeMixer` helper if it is available and its voice objects have not been replaced; otherwise it falls back to the NumPy path. Seeded mode always uses the deterministic reference voices.
 
 ## Public API contracts
 
@@ -91,7 +92,7 @@ def clear_mix(path=None) -> None: ...
 
 Rules:
 - `sample_rate` integer 16000–96000 (inclusive); default 48000. `ValueError` otherwise.
-- `rng_mode` in `{"crypto", "seeded"}`. In seeded mode, `seed` is required (int) and each voice derives its RNG from `f"{seed}:{name}"` via `random.Random`. `backend` in `{"python", "numpy"}`.
+- `rng_mode` in `{"crypto", "seeded"}`. In seeded mode, `seed` is required (int) and each voice derives its RNG from `f"{seed}:{name}"` via `random.Random`. `backend` in `{"python", "numpy"}`. The optional compiled helper applies only to `backend="numpy"` with `rng_mode="crypto"` and falls back to NumPy if unavailable or if voices are replaced; the public contract is identical across all paths.
 - Voice output is clamped to `[-1.0, 1.0]` at the voice boundary; this keeps `|x| <= sum_gains` before limiting.
 - Gains smooth linearly over 20 ms (960 frames at 48 kHz), per sample. At construction, smoothed gains equal target gains (no startup ramp). `set_voice`/`set_master_volume` always set the target; the next rendered block ramps from the current smoothed value.
 - Soft-knee ceiling: engaged per sample when `sum_g > 1.0`; for `|x| <= 0.8` output is `x`; otherwise `sign(x) * (0.8 + 0.2 * tanh((|x| - 0.8) / 0.2))`. Master volume is applied after the limiter and is never > 1.0, so final `|out| < 1.0`.
@@ -344,7 +345,7 @@ CLI/helper builds `MixConfig` -> `save_mix` validates, writes temp JSON, replace
 
 ## Risks & open questions
 
-- **NumPy performance target (< 0.5 ms per 7-voice 1024-frame block):** recursive filters are the hot path; NumPy alone may not reach it. Mitigation: benchmark task early in implementation; pure-Python <= 10 ms is the fallback hard target and CI benchmark is informational. If NumPy misses after reasonable vectorization, raise a change request (possible scipy dependency) before altering REQ-033.
+- **NumPy performance target (< 0.5 ms per 7-voice 1024-frame block):** recursive filters are the hot path; NumPy alone may not reach it. Mitigation: benchmark early; pure-Python <= 10 ms is the fallback hard target and CI benchmark is informational. User-approved change request: optional compiled `focusnoise._native` helper for crypto-mode NumPy mixing, with fallback to NumPy when the helper is unavailable; targets in REQ-033 are unchanged and no runtime dependency is added.
 - **Python 3.14 wheels:** `numpy`, `sounddevice`, `soundfile` must ship 3.14 wheels on all three CI OSes. Mitigation: verify during bootstrap; if missing, raise a change request on REQ-036 rather than silently narrowing the matrix.
 - **Voice parameter tuning:** filter cutoffs/Q/LFO values in the implementation table are starting points; spectral accuracy and musical plausibility tests may adjust them within the PRD ranges.
 - **Open assumption:** `POMODORO_PRESETS` key names and Deep session count (4 sessions) are tagged above and need confirmation at Gate 1b.

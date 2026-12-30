@@ -38,8 +38,8 @@
   - steps: `presets.py` with 6 PRD presets and `MixConfig`; `storage.py` `save_mix`/`load_mix`/`clear_mix` with schema validation, default path at call time, atomic write, delete exact file only; tests in `tests/test_mixer_presets.py` and `tests/test_mixer_storage.py`.
   - depends on: Full NoiseMixer
   - verify: `pytest tests/test_mixer_presets.py tests/test_mixer_storage.py -q`.
-- [ ] **Performance benchmark and backend tuning** — REQ-033, US-014
-  - steps: `benchmarks/test_bench_mixer.py` measuring 50 blocks of 1024 frames at 48 kHz, 7 voices, both backends; warm-up; report ms/block; structural optimization if NumPy misses `<0.5 ms` (e.g., vectorized filter state). If target cannot be met, stop and raise a change request instead of relaxing it silently.
+- [x] **Performance benchmark and backend tuning** — REQ-033, US-014
+  - steps: `benchmarks/test_bench_mixer.py` measuring 50 blocks of 1024 frames at 48 kHz, 7 voices, both backends; warm-up; report ms/block; pure-Python fast path; user-approved optional compiled `focusnoise._native` helper for crypto-mode NumPy mixing with fallback to NumPy. Targets unchanged; no runtime dependency added.
   - depends on: Full NoiseMixer
   - verify: `pytest -s benchmarks/test_bench_mixer.py` reports numbers; NumPy < 0.5 ms and pure Python <= 10 ms on reference machine (CI informational).
 

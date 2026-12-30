@@ -12,7 +12,7 @@
 | Package layout | `src/focusnoise`, PEP 621 `pyproject.toml`, setuptools build backend | Standard installable layout; no custom build code | Flat layout (accidental imports from repo root); poetry/hatch specific tooling |
 | Runtime deps | `numpy`, `sounddevice`, `soundfile` (required) | Required by approved dependency decision; NumPy for block math, sounddevice for playback, soundfile for MP3/FLAC/OGG | Stdlib-only core + optional extras (rejected: required deps chosen); scipy (not needed for v1.0) |
 | Audio I/O | `sounddevice` OutputStream, lazy imported inside `player/sounddevice.py` | Cross-platform PortAudio bindings; lazy import keeps headless import/tests device-free | PyAudio (build friction); winsound (Windows-only); sd.play one-shot (no streaming) |
-| DSP | Direct-form biquads + Kellet pink + leaky brown; pure-Python reference path + NumPy backend | Deterministic pure-Python reference for golden tests; NumPy path for throughput target | scipy.signal (extra dependency, deferred unless perf target fails); C extensions (against portability goal) |
+| DSP | Direct-form biquads + Kellet pink + leaky brown; pure-Python reference path + NumPy backend; optional compiled C helper (`_native.c`) for crypto-mode NumPy mixing | Deterministic pure-Python reference for golden tests; NumPy/native path for throughput target; pure-Python fallback when helper unavailable | scipy.signal (extra dependency, not used); C-only backend (portability risk; helper is optional) |
 | Decode | stdlib `wave`/`struct` for PCM WAV; `soundfile` for MP3/FLAC/OGG | Zero extra work for PCM WAV; soundfile wheels bundle libsndfile | ffmpeg shell-out (external binary); M4A support (libsndfile does not decode M4A/AAC) |
 | Persistence | JSON file at `~/.config/focusnoise/saved_mix.json` (overridable) | Human-readable, stdlib `json`, local-only | SQLite (overkill for one config); platform-specific config dirs (PRD path fixed) |
 | CLI | stdlib `argparse` subcommands | No CLI dependency; stable error/exit behavior | click/typer (extra dependency for small surface) |
@@ -29,4 +29,5 @@ Significant decisions and their rejected alternatives are recorded in `docs/DECI
 - `requires-python = ">=3.11"`.
 - Runtime: `numpy`, `sounddevice`, `soundfile`. Dev extra: `pytest`.
 - Exact version floors are set in the bootstrap task from current PyPI releases that ship wheels for Python 3.11–3.14 on all three CI OSes. No upper pins in v1.0.
+- The optional compiled helper `focusnoise._native` is built from `src/focusnoise/_native.c` via setuptools when a C compiler is available; it adds no runtime dependency. Without it, the package uses the pure-Python/NumPy paths.
 - WAV output format is fixed: 16-bit signed little-endian mono PCM, 44-byte RIFF header.

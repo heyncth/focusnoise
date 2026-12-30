@@ -5,7 +5,7 @@
 - **Unit (pytest):** most coverage. DSP voices/filters/limiter, mixer smoothing and presets, clock-injected timers, pure pomodoro transitions, chime synthesis, decode/peaks/selection/export math, persistence. Deterministic and headless: no audio device, no network, no reliance on wall time.
 - **Integration:** `play_to_sink` with `NullAudioSink` and a `NoiseMixer`; storage round-trip through real temp files; CLI subprocess tests on real temp WAV/JSON paths; AST guard over package source; packaged build import check.
 - **End-to-end / platform:** GitHub Actions matrix installs the built wheel and imports `focusnoise` on Python 3.11–3.14 across Linux, macOS, Windows. No hardware playback is required in CI.
-- **Test layout:** `tests/test_dsp_*.py`, `tests/test_mixer_*.py`, `tests/test_timers_*.py`, `tests/test_trimmer_*.py`, `tests/test_player.py`, `tests/test_cli.py`, `tests/test_privacy.py`, `tests/test_packaging.py`, plus `benchmarks/test_bench_mixer.py` (informational, marked `benchmark`).
+- **Test layout:** `tests/test_dsp_*.py`, `tests/test_mixer_*.py` (including `tests/test_mixer_native.py` for the optional native path and fallback), `tests/test_timers_*.py`, `tests/test_trimmer_*.py`, `tests/test_player.py`, `tests/test_cli.py`, `tests/test_privacy.py`, `tests/test_packaging.py`, plus `benchmarks/test_bench_mixer.py` (informational, marked `benchmark`).
 - **Shared fixtures (`tests/conftest.py`):** deterministic 16-bit/24-bit/8-bit/32-bit mono/stereo WAV builders, seeded `NoiseMixer` factory, fake clock class, temp-directory paths. All tests use `tmp_path`; none write to the user home directory.
 
 Command for the full suite: `pytest -q`. Benchmarks: `pytest -s benchmarks/`. Single area: `pytest tests/<file>`.
@@ -228,8 +228,8 @@ Command for the full suite: `pytest -q`. Benchmarks: `pytest -s benchmarks/`. Si
 **Linked:** REQ-033
 **Cases:**
 - Warm up 3 blocks then time 50 blocks of 7-voice `render_block(1024)` at 48 kHz for each backend; report ms/block.
-- Assert only non-finite/bounded sanity if `--strict` is requested locally; CI records numbers without failing on the 0.5 ms/<10 ms targets. Targets printed for tracking.
-- NumPy path expected `< 0.5 ms`/block; pure-Python expected `<= 10 ms`/block on the reference dev machine. A miss is raised as a risk/change request, not silently relaxed.
+- Always assert block length, finite values, and values in `[-1.0, 1.0]`; when `--strict` is requested locally, also assert the timing targets. CI records numbers without failing on the 0.5 ms/<10 ms targets. Targets printed for tracking.
+- NumPy path (crypto mode may use the optional compiled `focusnoise._native` helper; falls back to NumPy when unavailable) expected `< 0.5 ms`/block; pure-Python expected `<= 10 ms`/block on the reference dev machine. A miss is raised as a risk/change request, not silently relaxed.
 
 **Layer:** benchmark  
 **Command:** `pytest -s benchmarks/test_bench_mixer.py`
