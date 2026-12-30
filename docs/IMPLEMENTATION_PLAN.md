@@ -83,19 +83,19 @@
 
 ## Group E — Full CLI surface
 
-- [ ] **CLI `play` and extended `render`** — REQ-003, REQ-013, REQ-031, US-013
+- [x] **CLI `play` and extended `render`** — REQ-003, REQ-013, REQ-031, US-013
   - steps: `play` with `--preset`/`--saved`, `--volume`, `--sleep`; `render` with `--saved`; startup safe-listening warning to stderr above 0.75; lazy sink creation; domain errors -> `error: ...` stderr, exit 1, no traceback; tests in `tests/test_cli.py`.
   - depends on: Audio sinks, Presets and mix JSON persistence, Offline renderers
   - verify: `pytest tests/test_cli.py -q`.
-- [ ] **CLI `mix save|restore|clear`** — REQ-015, REQ-031, US-004, US-013
+- [x] **CLI `mix save|restore|clear`** — REQ-015, REQ-031, US-004, US-013
   - steps: parsed `--preset` and repeated `--gain voice=value` with optional `--master`; `restore` prints saved JSON; `clear`; finalize `play --saved` consumption; CLI tests.
   - depends on: Presets and mix JSON persistence, CLI `play` and extended `render`
   - verify: `pytest tests/test_cli.py -k mix -q`.
-- [ ] **CLI `pomodoro`** — REQ-023, REQ-024, REQ-031, US-008, US-013
+- [x] **CLI `pomodoro`** — REQ-023, REQ-024, REQ-031, US-008, US-013
   - steps: `--work`, `--break`, `--long`, `--chime`; real-time loop printing `format_status`, `next_phase` polling, optional chime playback via sink, clean Ctrl+C handling; CLI help/docs behavior.
   - depends on: Pomodoro config, synthesised chimes, Audio sinks
   - verify: `pytest tests/test_cli.py -k pomodoro -q` plus short manual `focusnoise pomodoro --work 1 --break 1 --long 1` interrupted with Ctrl+C (documented in test notes).
-- [ ] **CLI `trim` and `peaks`** — REQ-027, REQ-030, REQ-031, US-013
+- [x] **CLI `trim` and `peaks`** — REQ-027, REQ-030, REQ-031, US-013
   - steps: positional input/output, `--start`/`--end` seconds converted to ms; `peaks --buckets --json` output shape `{"peaks": [...]}`; error handling; CLI tests.
   - depends on: Atomic WAV export and byte-exact trim, Waveform peaks, CLI `play` and extended `render`
   - verify: `pytest tests/test_cli.py -k "trim or peaks" -q`.
