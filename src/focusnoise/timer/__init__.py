@@ -1,3 +1,4 @@
+from .chimes import render_chime
 from .pomodoro import (
     POMODORO_PRESETS,
     Phase,
@@ -18,4 +19,5 @@ __all__ = [
     "format_status",
     "next_phase",
     "remaining_seconds",
+    "render_chime",
 ]

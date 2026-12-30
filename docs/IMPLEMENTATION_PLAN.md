@@ -53,7 +53,7 @@
   - steps: `PomodoroConfig` validation and presets (`classic`, `deep`, `single_block`); frozen `PomodoroState` with `start`, `pause`, `resume`; pure `next_phase(state, config, now)` with zero-duration auto-skip; `remaining_seconds`, `format_status`; tests including 20+ phase cycles, pause/resume, clock jumps, invalid configs in `tests/test_timers_pomodoro.py`. Callback handling stays caller-side; library never requests OS notifications.
   - depends on: Bootstrap package
   - verify: `pytest tests/test_timers_pomodoro.py -q`.
-- [ ] **Synthesized chimes** — REQ-023, US-008
+- [x] **Synthesized chimes** — REQ-023, US-008
   - steps: `render_chime(kind, sample_rate=48000)` with triple 880 Hz / double 587.33 Hz pulses, attack/release envelopes, validation; spectral and length tests in `tests/test_timers_chimes.py`.
   - depends on: Bootstrap package
   - verify: `pytest tests/test_timers_chimes.py -q`.

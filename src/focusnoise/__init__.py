@@ -20,6 +20,7 @@ from .timer import (
     format_status,
     next_phase,
     remaining_seconds,
+    render_chime,
 )
 
 __all__ = [
@@ -43,4 +44,5 @@ __all__ = [
     "format_status",
     "next_phase",
     "remaining_seconds",
+    "render_chime",
 ]
